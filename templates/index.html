@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manav Agentic AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg: #0b0b12;
+        --surface-1: #14141d;
+        --surface-2: #1b1b26;
+        --border: #2a2a38;
+        --text-primary: #ececf2;
+        --text-secondary: #9b9bb0;
+        --text-muted: #6b6b80;
+        --accent-1: #6366f1;
+        --accent-2: #a855f7;
+        --success: #34d399;
+        --warning: #fb923c;
+        --danger: #f87171;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text-primary);
+        font-family: 'Inter', sans-serif;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    /* ---------- Top bar ---------- */
+    header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 24px;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface-1);
+        flex-shrink: 0;
+    }
+
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .brand-mark {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Space Grotesk', sans-serif;
+        font-weight: 700;
+        font-size: 15px;
+        color: white;
+        flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+        margin: 0;
+        letter-spacing: 0.2px;
+    }
+
+    .brand-text p {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin: 0;
+    }
+
+    .upload-area {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    #pdfFileInput {
+        display: none;
+    }
+
+    .upload-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        color: var(--text-secondary);
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: border-color 0.15s ease, color 0.15s ease;
+        font-family: inherit;
+    }
+
+    .upload-btn:hover {
+        border-color: var(--accent-1);
+        color: var(--text-primary);
+    }
+
+    #uploadStatus {
+        font-size: 12px;
+        color: var(--text-muted);
+        max-width: 220px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    #uploadStatus.success { color: var(--success); }
+    #uploadStatus.error { color: var(--danger); }
+
+    /* ---------- Chat area ---------- */
+    #chatArea {
+        flex: 1;
+        overflow-y: auto;
+        padding: 24px 0 12px;
+        scroll-behavior: smooth;
+    }
+
+    #chatArea::-webkit-scrollbar { width: 8px; }
+    #chatArea::-webkit-scrollbar-thumb { background: var(--surface-2); border-radius: 8px; }
+
+    .chat-inner {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 0 24px;
+    }
+
+    /* Empty state */
+    .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        height: 100%;
+        min-height: 380px;
+        color: var(--text-muted);
+    }
+
+    .empty-state .glyph {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Space Grotesk', sans-serif;
+        font-weight: 700;
+        font-size: 22px;
+        color: white;
+        margin-bottom: 18px;
+    }
+
+    .empty-state h2 {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 19px;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0 0 6px;
+    }
+
+    .empty-state p {
+        font-size: 13.5px;
+        margin: 0 0 22px;
+        max-width: 380px;
+        line-height: 1.5;
+    }
+
+    .suggestion-row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .suggestion-chip {
+        border: 1px solid var(--border);
+        background: var(--surface-1);
+        color: var(--text-secondary);
+        padding: 9px 14px;
+        border-radius: 10px;
+        font-size: 12.5px;
+        cursor: pointer;
+        transition: border-color 0.15s ease, color 0.15s ease;
+        font-family: inherit;
+    }
+
+    .suggestion-chip:hover {
+        border-color: var(--accent-1);
+        color: var(--text-primary);
+    }
+
+    /* Message rows */
+    .msg-row {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 22px;
+        align-items: flex-start;
+    }
+
+    .msg-row.user { flex-direction: row-reverse; }
+
+    .avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        margin-top: 2px;
+    }
+
+    .avatar.assistant {
+        background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+        color: white;
+    }
+
+    .avatar.user {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        color: var(--text-secondary);
+    }
+
+    .msg-content {
+        max-width: 78%;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .msg-row.user .msg-content { align-items: flex-end; }
+
+    .bubble {
+        padding: 11px 15px;
+        border-radius: 14px;
+        font-size: 14.5px;
+        line-height: 1.55;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+
+    .msg-row.assistant .bubble {
+        background: var(--surface-1);
+        border: 1px solid var(--border);
+        border-top-left-radius: 4px;
+        color: var(--text-primary);
+    }
+
+    .msg-row.user .bubble {
+        background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+        color: white;
+        border-top-right-radius: 4px;
+    }
+
+    /* Tool trace */
+    .tool-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .tool-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 500;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text-secondary);
+    }
+
+    .tool-pill .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    .tool-pill.rag_search .dot { background: var(--accent-2); }
+    .tool-pill.web_search .dot { background: var(--success); }
+    .tool-pill.calculator .dot { background: var(--warning); }
+    .tool-pill.direct .dot { background: var(--text-muted); }
+
+    details.trace-detail {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface-1);
+        overflow: hidden;
+    }
+
+    details.trace-detail summary {
+        padding: 8px 12px;
+        font-size: 12px;
+        color: var(--text-secondary);
+        cursor: pointer;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    details.trace-detail summary::-webkit-details-marker { display: none; }
+
+    details.trace-detail summary::before {
+        content: '›';
+        display: inline-block;
+        transition: transform 0.15s ease;
+        color: var(--text-muted);
+    }
+
+    details.trace-detail[open] summary::before { transform: rotate(90deg); }
+
+    details.trace-detail pre {
+        margin: 0;
+        padding: 10px 12px;
+        border-top: 1px solid var(--border);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        color: var(--text-secondary);
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+    .meta-line {
+        font-size: 11px;
+        color: var(--text-muted);
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Typing indicator */
+    .typing-bubble {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 13px 16px;
+    }
+
+    .typing-bubble span {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--text-muted);
+        animation: bounce 1.2s infinite ease-in-out;
+    }
+
+    .typing-bubble span:nth-child(2) { animation-delay: 0.15s; }
+    .typing-bubble span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes bounce {
+        0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+        30% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    /* ---------- Input bar ---------- */
+    .input-bar {
+        border-top: 1px solid var(--border);
+        background: var(--surface-1);
+        padding: 14px 24px 18px;
+        flex-shrink: 0;
+    }
+
+    .input-inner {
+        max-width: 760px;
+        margin: 0 auto;
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 8px 8px 8px 16px;
+        transition: border-color 0.15s ease;
+    }
+
+    .input-inner:focus-within {
+        border-color: var(--accent-1);
+    }
+
+    #queryInput {
+        flex: 1;
+        background: transparent;
+        border: none;
+        outline: none;
+        resize: none;
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 14.5px;
+        line-height: 1.5;
+        max-height: 160px;
+        padding: 8px 0;
+    }
+
+    #queryInput::placeholder { color: var(--text-muted); }
+
+    #submitBtn {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: none;
+        background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    #submitBtn:hover { opacity: 0.9; }
+    #submitBtn:active { transform: scale(0.94); }
+
+    #submitBtn:disabled {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        cursor: not-allowed;
+    }
+
+    .hint-line {
+        max-width: 760px;
+        margin: 8px auto 0;
+        font-size: 11px;
+        color: var(--text-muted);
+        text-align: center;
+    }
+    .delete_pdf_area {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <div class="brand-mark">M</div>
+        <div class="brand-text">
+            <h1>Manav Agentic AI</h1>
+            <p id="dbStatusText">No document loaded</p>
+        </div>
+    </div>
+    <div class="upload-area">
+        <span id="uploadStatus"></span>
+        <input type="file" id="pdfFileInput" accept=".pdf">
+        <button class="upload-btn" onclick="document.getElementById('pdfFileInput').click()">
+            📄 Upload PDF
+        </button>
+    </div>
+    <div class="delete_pdf_area">
+        <button class="upload-btn" onclick="deletePDF()">
+            🗑️ Delete PDF
+        </button>
+
+
+    </div>
+</header>
+
+<div id="chatArea">
+    <div class="chat-inner" id="chatInner">
+        <div class="empty-state" id="emptyState">
+            <div class="glyph">M</div>
+            <h2>Ask me anything</h2>
+            <p>I can search your uploaded PDF, look things up on the live web, or run calculations — I decide which tool fits your question.</p>
+            <div class="suggestion-row">
+                <button class="suggestion-chip" onclick="useSuggestion('What is the latest AI news today?')">Latest AI news today</button>
+                <button class="suggestion-chip" onclick="useSuggestion('What does my uploaded document say?')">Ask about my PDF</button>
+                <button class="suggestion-chip" onclick="useSuggestion('What is 18% of 4500?')">Quick calculation</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="input-bar">
+    <div class="input-inner">
+        <textarea id="queryInput" rows="1" placeholder="Message Manav Agentic AI..."></textarea>
+        <button id="submitBtn" onclick="sendQuery()" aria-label="Send">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+        </button>
+    </div>
+    <div class="hint-line">Press Enter to send, Shift+Enter for a new line</div>
+</div>
+
+<script>
+    const TOOL_ICONS = { rag_search: '📄', web_search: '🔍', calculator: '🧮' };
+    const TOOL_LABELS = { rag_search: 'Searched document', web_search: 'Searched web', calculator: 'Calculated' };
+
+    const chatInner = document.getElementById('chatInner');
+    const emptyState = document.getElementById('emptyState');
+    const queryInput = document.getElementById('queryInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const chatArea = document.getElementById('chatArea');
+    const deletePdfArea = document.querySelector('.delete_pdf_area');
+    function deletePDF() {
+        fetch('/api/delete-pdf', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('dbStatusText').innerText = 'No document loaded';
+                    document.getElementById('uploadStatus').innerText = '';
+                    deletePdfArea.style.display = 'none';
+                } else {
+                    alert('Failed to delete PDF.');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Error deleting PDF.');
+            });
+    }
+    // Auto-grow textarea
+    queryInput.addEventListener('input', () => {
+        queryInput.style.height = 'auto';
+        queryInput.style.height = Math.min(queryInput.scrollHeight, 160) + 'px';
+    });
+
+    queryInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendQuery();
+        }
+    });
+
+    function useSuggestion(text) {
+        queryInput.value = text;
+        sendQuery();
+    }
+
+    function scrollToBottom() {
+        chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.innerText = str;
+        return div.innerHTML;
+    }
+
+    function appendUserMessage(text) {
+        if (emptyState) emptyState.remove();
+        const row = document.createElement('div');
+        row.className = 'msg-row user';
+        row.innerHTML = `
+            <div class="avatar user">You</div>
+            <div class="msg-content">
+                <div class="bubble">${escapeHtml(text)}</div>
+            </div>
+        `;
+        chatInner.appendChild(row);
+        scrollToBottom();
+    }
+
+    function appendTypingIndicator() {
+        const row = document.createElement('div');
+        row.className = 'msg-row assistant';
+        row.id = 'typingRow';
+        row.innerHTML = `
+            <div class="avatar assistant">M</div>
+            <div class="msg-content">
+                <div class="bubble typing-bubble"><span></span><span></span><span></span></div>
+            </div>
+        `;
+        chatInner.appendChild(row);
+        scrollToBottom();
+    }
+
+    function removeTypingIndicator() {
+        const row = document.getElementById('typingRow');
+        if (row) row.remove();
+    }
+
+    function appendAssistantMessage(data) {
+        const row = document.createElement('div');
+        row.className = 'msg-row assistant';
+
+        const trace = data.tool_trace || [];
+        let toolStripHtml = '';
+        let traceDetailHtml = '';
+
+        if (trace.length === 0) {
+            toolStripHtml = `<div class="tool-strip"><span class="tool-pill direct"><span class="dot"></span>Answered directly</span></div>`;
+        } else {
+            const uniqueTools = [...new Set(trace.map(t => t.tool))];
+            toolStripHtml = `<div class="tool-strip">` + uniqueTools.map(tool =>
+                `<span class="tool-pill ${tool}"><span class="dot"></span>${TOOL_LABELS[tool] || tool}</span>`
+            ).join('') + `</div>`;
+
+            traceDetailHtml = trace.map((t, i) => `
+                <details class="trace-detail">
+                    <summary>${TOOL_ICONS[t.tool] || '🔧'} ${t.tool}(${escapeHtml(JSON.stringify(t.arguments))})</summary>
+                    <pre>${escapeHtml(t.result)}</pre>
+                </details>
+            `).join('');
+        }
+
+        row.innerHTML = `
+            <div class="avatar assistant">M</div>
+            <div class="msg-content">
+                ${toolStripHtml}
+                <div class="bubble">${escapeHtml(data.answer)}</div>
+                ${traceDetailHtml}
+                <span class="meta-line">${data.iterations} step(s)</span>
+            </div>
+        `;
+        chatInner.appendChild(row);
+        scrollToBottom();
+    }
+
+    function appendErrorMessage(message) {
+        const row = document.createElement('div');
+        row.className = 'msg-row assistant';
+        row.innerHTML = `
+            <div class="avatar assistant">M</div>
+            <div class="msg-content">
+                <div class="bubble" style="border-color: var(--danger); color: var(--danger);">${escapeHtml(message)}</div>
+            </div>
+        `;
+        chatInner.appendChild(row);
+        scrollToBottom();
+    }
+
+    async function sendQuery() {
+        const query = queryInput.value.trim();
+        if (!query) return;
+
+        appendUserMessage(query);
+        queryInput.value = '';
+        queryInput.style.height = 'auto';
+        submitBtn.disabled = true;
+        appendTypingIndicator();
+
+        try {
+            const response = await fetch('/api/ask', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query })
+            });
+
+            const data = await response.json();
+            removeTypingIndicator();
+
+            if (response.ok) {
+                appendAssistantMessage(data);
+            } else {
+                appendErrorMessage(data.detail || 'Something went wrong.');
+            }
+        } catch (err) {
+            removeTypingIndicator();
+            appendErrorMessage('Failed to connect to the server.');
+        } finally {
+            submitBtn.disabled = false;
+            queryInput.focus();
+        }
+    }
+
+    async function uploadPDF() {
+        // triggered by the hidden file input's change event, see below
+    }
+
+    document.getElementById('pdfFileInput').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        const statusEl = document.getElementById('uploadStatus');
+        const dbStatusText = document.getElementById('dbStatusText');
+        if (!file) return;
+
+        statusEl.className = '';
+        statusEl.innerText = 'Uploading...';
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+            const response = await fetch('/api/upload-pdf', { method: 'POST', body: formData });
+            const data = await response.json();
+
+            if (response.ok) {
+                statusEl.className = 'success';
+                statusEl.innerText = data.message;
+                dbStatusText.innerText = `Loaded: ${file.name}`;
+            } else {
+                statusEl.className = 'error';
+                statusEl.innerText = data.detail || 'Upload failed';
+            }
+        } catch (err) {
+            statusEl.className = 'error';
+            statusEl.innerText = 'Upload request failed.';
+        }
+    });
+</script>
+
+</body>
+</html>
